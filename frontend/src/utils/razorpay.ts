@@ -57,7 +57,7 @@ export const openRazorpayModal = async (
       contact: bill.patient?.phone || '',
     },
     theme: {
-      color: '#5A7D7C',
+      color: '#2563EB',
     },
     handler: (response: {
       razorpay_payment_id: string;
