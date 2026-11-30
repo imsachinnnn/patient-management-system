@@ -1,27 +1,16 @@
--- =============================================================================
--- Patient Management System Database Schema (PostgreSQL)
--- =============================================================================
-
--- Enable pgcrypto for UUID generation if not already available
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
--- Drop existing tables if re-initializing (in reverse order of dependencies)
 DROP TABLE IF EXISTS payments CASCADE;
 DROP TABLE IF EXISTS bills CASCADE;
 DROP TABLE IF EXISTS patients CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 
--- Drop enum types if they exist
 DROP TYPE IF EXISTS bill_status CASCADE;
 DROP TYPE IF EXISTS payment_status CASCADE;
 
--- Enum Types
 CREATE TYPE bill_status AS ENUM ('PENDING', 'PAID', 'FAILED', 'CANCELLED');
 CREATE TYPE payment_status AS ENUM ('CREATED', 'PAID', 'FAILED');
 
--- -----------------------------------------------------------------------------
--- 1. Users Table (Authentication & Access Control)
--- -----------------------------------------------------------------------------
 CREATE TABLE users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     email VARCHAR(255) NOT NULL UNIQUE,
@@ -34,9 +23,6 @@ CREATE TABLE users (
 
 CREATE INDEX idx_users_email ON users(email);
 
--- -----------------------------------------------------------------------------
--- 2. Patients Table (Patient Records)
--- -----------------------------------------------------------------------------
 CREATE TABLE patients (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name VARCHAR(255) NOT NULL,
@@ -54,9 +40,6 @@ CREATE INDEX idx_patients_email ON patients(email);
 CREATE INDEX idx_patients_gender ON patients(gender);
 CREATE INDEX idx_patients_created_at ON patients(created_at DESC);
 
--- -----------------------------------------------------------------------------
--- 3. Bills Table (Patient Invoicing)
--- -----------------------------------------------------------------------------
 CREATE TABLE bills (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     patient_id UUID NOT NULL REFERENCES patients(id) ON DELETE CASCADE,
@@ -76,9 +59,6 @@ CREATE INDEX idx_bills_status ON bills(status);
 CREATE INDEX idx_bills_bill_number ON bills(bill_number);
 CREATE INDEX idx_bills_created_at ON bills(created_at DESC);
 
--- -----------------------------------------------------------------------------
--- 4. Payments Table (Razorpay Transactions)
--- -----------------------------------------------------------------------------
 CREATE TABLE payments (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     bill_id UUID NOT NULL REFERENCES bills(id) ON DELETE CASCADE,
@@ -98,10 +78,7 @@ CREATE INDEX idx_payments_razorpay_order_id ON payments(razorpay_order_id);
 CREATE INDEX idx_payments_status ON payments(status);
 CREATE INDEX idx_payments_created_at ON payments(created_at DESC);
 
--- -----------------------------------------------------------------------------
--- Default Seed Data
--- Default user: admin@patientms.com / Admin@123
--- -----------------------------------------------------------------------------
+-- Default admin (admin@patientms.com / Admin@123)
 INSERT INTO users (id, email, password, name, role)
 VALUES (
     'a0000000-0000-0000-0000-000000000001',
